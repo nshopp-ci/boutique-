@@ -1,0 +1,10 @@
+// Un article par ligne : ["Nom", "Prix", "photo"],
+const articles = [
+["Ensemble de prière fleuri", "12 000 FCFA", "priere-fleuri.jpg"],
+["Abaya papillon bleu nuit", "12 000 FCFA", "abaya-bleue.jpg"],
+["Ensemble vert et crème", "12 000 FCFA", "ensemble-vert.jpg"],
+["Jupe à fronces (noir, marron, vert)", "5 000 FCFA", "jupe-fronces.jpg"],
+["Jupe nouée (violet, beige, rouge)", "5 000 FCFA", "jupe-nouee.jpg"],
+["Kit épingles hijab bleu", "3 000 FCFA", "epingles-bleu.jpg"],
+["Kit épingles hijab rouge", "3 000 FCFA", "epingles-rouge.jpg"],
+];
