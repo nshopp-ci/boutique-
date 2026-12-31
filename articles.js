@@ -18,4 +18,5 @@ const articles = [
 ["La qualité est au rendez vous","12 000 FCFA","article-1798747754334.jpg"],
 ["Des foulards 💯 coton","2 000 FCFA","article-1798747842132.jpg"],
 ["Voilé et stylé 👍","1 500 FCFA","article-1798748003569.jpg"],
+["Gourde","1 500 FCFA","article-1798748157616.jpg"],
 ];
