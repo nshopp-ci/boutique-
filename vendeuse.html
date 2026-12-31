@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Espace vendeuse</title>
+<style>
+body{margin:0;padding:16px;background:#fbf6ee;color:#1c1408;font-family:sans-serif}
+h1,h2{font-family:serif}
+input,button{box-sizing:border-box;width:100%;padding:13px;margin:6px 0;font-size:1rem;border:1px solid #c9a24b;border-radius:10px}
+button{background:#111;color:#ffe9a8;font-weight:bold}
+button:disabled{opacity:.5}
+.a{background:#fff;border:1px solid #c9a24b;border-radius:12px;padding:12px;margin:10px 0}
+#msg{position:sticky;top:0;background:#ffe9a8;padding:10px;border-radius:8px;display:none}
+</style>
+</head>
+<body>
+<h1>Espace vendeuse</h1>
+<p id="msg"></p>
+<div id="connexion">
+<input id="cle" type="password" placeholder="Clé secrète" autocomplete="off">
+<button id="entrer">Entrer</button>
+</div>
+<div id="espace" hidden>
+<h2>Ajouter un article</h2>
+<input id="photo" type="file" accept="image/*">
+<input id="nom" placeholder="Nom de l'article">
+<input id="prix" type="number" inputmode="numeric" placeholder="Prix en FCFA">
+<button id="ajouter">Ajouter</button>
+<h2>Mes articles</h2>
+<div id="liste"></div>
+<button id="sortir">Oublier la clé sur ce téléphone</button>
+</div>
+<script>
+const api="https://api.github.com/repos/"+location.hostname.split(".")[0]+"/"+location.pathname.split("/")[1]+"/contents/";
+const $=id=>document.getElementById(id);
+let cle="";
+try{cle=localStorage.getItem("cle")||""}catch(e){}
+function dire(t){$("msg").style.display="block";$("msg").textContent=t}
+async function appel(fichier,options={}){
+  const r=await fetch(api+fichier+(options.method?"":"?ref=main&t="+Date.now()),{...options,cache:"no-store",headers:{Authorization:"Bearer "+cle,Accept:"application/vnd.github+json"}});
+  if(!r.ok) throw new Error(r.status==401?"Clé incorrecte ou expirée.":r.status==403||r.status==404?"La clé n'a pas accès à la boutique.":r.status==409?"Réessayez dans quelques secondes.":"Erreur "+r.status);
+  return r.json();
+}
+const versB64=t=>btoa(String.fromCharCode(...new TextEncoder().encode(t)));
+const deB64=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g,"")),c=>c.charCodeAt(0)));
+async function lire(){
+  const d=await appel("articles.js");
+  const t=deB64(d.content);
+  const corps=t.slice(t.indexOf("[",t.indexOf("const articles")),t.lastIndexOf("]")+1).replace(/,\s*\]$/,"]");
+  return {liste:JSON.parse(corps),sha:d.sha};
+}
+async function changer(action,message){
+  const {liste,sha}=await lire();
+  action(liste);
+  const texte='// Un article par ligne : ["Nom", "Prix", "photo"],\nconst articles = [\n'+liste.map(a=>JSON.stringify(a)+",").join("\n")+"\n];\n";
+  await appel("articles.js",{method:"PUT",body:JSON.stringify({message,sha,content:versB64(texte),branch:"main"})});
+  montrer(liste);
+  dire("C'est enregistré. Le site sera à jour dans quelques minutes.");
+}
+const prixTexte=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g," ")+" FCFA";
+function montrer(liste){
+  $("liste").innerHTML="";
+  for(const [nom,prix] of liste){
+    const d=document.createElement("div");d.className="a";
+    const t=document.createElement("b");t.textContent=nom+" : "+prix;
+    const p=document.createElement("button");p.textContent="Changer le prix";
+    p.onclick=()=>{
+      d.innerHTML="";
+      const i=document.createElement("input");i.type="number";i.placeholder="Nouveau prix";
+      const ok=document.createElement("button");ok.textContent="Enregistrer";
+      ok.onclick=()=>+i.value>0&&faire(ok,()=>changer(l=>{const a=l.find(x=>x[0]===nom);if(a)a[1]=prixTexte(+i.value)},"Nouveau prix"));
+      d.append(t,i,ok);
+    };
+    const s=document.createElement("button");s.textContent="Supprimer";
+    let sur=false;
+    s.onclick=()=>{
+      if(!sur){sur=true;s.textContent="Toucher encore pour supprimer";return}
+      faire(s,()=>changer(l=>{const k=l.findIndex(x=>x[0]===nom);if(k>=0)l.splice(k,1)},"Article supprimé"));
+    };
+    d.append(t,p,s);$("liste").append(d);
+  }
+}
+async function faire(bouton,travail){
+  bouton.disabled=true;dire("Patientez...");
+  try{await travail()}catch(e){dire(e.message)}
+  bouton.disabled=false;
+}
+async function reduire(fichier){
+  const img=await createImageBitmap(fichier);
+  const k=Math.min(1,800/Math.max(img.width,img.height));
+  const c=document.createElement("canvas");c.width=img.width*k;c.height=img.height*k;
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  return c.toDataURL("image/jpeg",.8).split(",")[1];
+}
+async function entrer(){
+  const {liste}=await lire();
+  try{localStorage.setItem("cle",cle)}catch(e){}
+  $("connexion").hidden=true;$("espace").hidden=false;$("msg").style.display="none";
+  montrer(liste);
+}
+$("entrer").onclick=()=>{cle=$("cle").value.trim();faire($("entrer"),entrer)};
+$("sortir").onclick=()=>{try{localStorage.removeItem("cle")}catch(e){}location.reload()};
+$("ajouter").onclick=()=>{
+  const f=$("photo").files[0],prix=+$("prix").value;
+  const nom=$("nom").value.trim().replace(/'/g,"’").replace(/[<>"`\\]/g,"");
+  if(!f||!nom||!(prix>0)){dire("Mettez la photo, le nom et le prix.");return}
+  faire($("ajouter"),async()=>{
+    if((await lire()).liste.some(a=>a[0]===nom)) throw new Error("Ce nom existe déjà.");
+    const photo="article-"+Date.now()+".jpg";
+    await appel(photo,{method:"PUT",body:JSON.stringify({message:"Photo",content:await reduire(f),branch:"main"})});
+    await changer(l=>l.push([nom,prixTexte(prix),photo]),"Nouvel article");
+    $("photo").value=$("nom").value=$("prix").value="";
+  });
+};
+if(cle) faire($("entrer"),entrer);
+</script>
+</body>
+</html>
