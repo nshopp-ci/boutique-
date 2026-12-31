@@ -12,4 +12,5 @@ const articles = [
 ["Super pour ta sortie","12 000 FCFA","article-1798746458424.jpg"],
 ["Jupe confortable","5 000 FCFA","article-1798747081721.jpg"],
 ["L’ensemble blanc qu’il te faut","9 000 FCFA","article-1798747171121.jpg"],
+["Rien que pour mes bb ⭐✨","4 000 FCFA","article-1798747311729.jpg"],
 ];
