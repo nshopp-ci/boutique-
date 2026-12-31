@@ -13,7 +13,6 @@ const articles = [
 ["Jupe confortable","5 000 FCFA","article-1798747081721.jpg"],
 ["L’ensemble blanc qu’il te faut","9 000 FCFA","article-1798747171121.jpg"],
 ["Rien que pour mes bb ⭐✨","4 000 FCFA","article-1798747311729.jpg"],
-["Ensemble idéal","10 000 FCFA","article-1798747435439.jpg"],
 ["Le confort total","11 000 FCFA","article-1798747541875.jpg"],
 ["La qualité est au rendez vous","12 000 FCFA","article-1798747754334.jpg"],
 ["Des foulards 💯 coton","2 000 FCFA","article-1798747842132.jpg"],
