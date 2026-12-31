@@ -57,9 +57,18 @@ section h2{font-size:1.8rem}
 #contact a{color:#0b6b3a;font-weight:bold}
 @keyframes arrive{from{opacity:0;transform:translateY(25px)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+#filtres{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:16px}
+#filtres button{border:1px solid #c9a24b;border-radius:20px;background:#fff;padding:9px 14px;font-weight:bold;color:#1c1408}
+#filtres button.choisi{background:#111;color:#ffe9a8}
+.article[hidden]{display:none!important}
+#recherche{box-sizing:border-box;width:100%;padding:13px 18px;margin-bottom:14px;border:2px solid #c9a24b;border-radius:30px;font-size:1rem}
+#haut{background:#111;padding:10px 12px 4px}
+#haut #recherche{margin:0 0 6px}
 </style>
 </head>
 <body>
+<div id="haut"><input id="recherche" type="search" placeholder="🔍 Rechercher un article" aria-label="Rechercher un article">
+</div>
 <nav>
 <button class="actif" onclick="ouvrir('accueil',this)">Accueil</button>
 <button onclick="ouvrir('vetements',this)">Articles</button>
@@ -75,6 +84,8 @@ section h2{font-size:1.8rem}
 </section>
 <section id="vetements">
 <h2>Nos articles</h2>
+<div id="filtres"></div>
+<p id="rien" hidden>Aucun article trouvé.</p>
 <div class="grille" id="grille"></div>
 </section>
 <section id="contact">
@@ -132,6 +143,26 @@ e.style.left=Math.random()*95+"%";e.style.animationDuration=5+Math.random()*6+"s
 document.getElementById("accueil").appendChild(e)}
 const mots=["Bienvenue","Akwaba","Marhaba","Welcome"];let m=0;
 setInterval(()=>{const t=document.getElementById("salut");m=(m+1)%mots.length;t.textContent=mots[m];t.classList.remove("pop");void t.offsetWidth;t.classList.add("pop")},2000);
+</script>
+<script>
+const CATS=["Abayas","Ensembles","Jupes","Robes","Hijabs","Chapelets électroniques","Accessoires","Autres"];
+const categorie=a=>{if(a[3])return a[3];const n=a[0].toLowerCase();
+for(const [m,c] of [["épingle","Accessoires"],["chapelet","Chapelets électroniques"],["abaya","Abayas"],["ensemble","Ensembles"],["jupe","Jupes"],["robe","Robes"],["hijab","Hijabs"]])if(n.includes(m))return c;
+return "Autres"};
+(()=>{const cartes=[...document.getElementById("grille").children],barre=document.getElementById("filtres"),champ=document.getElementById("recherche");
+const simple=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+let choix="Tout";
+function filtrer(){
+const mots=simple(champ.value).split(/\s+/).filter(Boolean);let n=0;
+cartes.forEach((d,k)=>{const a=articles[k],texte=simple(a[0]+" "+categorie(a));
+const ok=(choix==="Tout"||categorie(a)===choix)&&mots.every(m=>texte.includes(m.length>3?m.replace(/s$/,""):m));
+d.hidden=!ok;if(ok)n++});
+document.getElementById("rien").hidden=n>0}
+for(const c of ["Tout",...CATS.filter(c=>articles.some(a=>categorie(a)===c))]){
+const b=document.createElement("button");b.textContent=c;if(c==="Tout")b.className="choisi";
+b.onclick=()=>{choix=c;barre.querySelectorAll("button").forEach(x=>x.className=x===b?"choisi":"");filtrer()};
+barre.append(b)}
+champ.oninput=()=>{const o=document.querySelectorAll("nav button")[1];if(champ.value&&!o.classList.contains("actif"))o.click();filtrer()}})();
 </script>
 </body>
 </html>
