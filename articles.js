@@ -6,7 +6,7 @@ const articles = [
 ["Jupe à fronces (noir, marron, vert)","4 500 FCFA","jupe-fronces.jpg"],
 ["Jupe nouée (violet, beige, rouge)","5 000 FCFA","jupe-nouee.jpg"],
 ["Kit épingles hijab bleu","1 500 FCFA","epingles-bleu.jpg"],
-["Kit épingles hijab rouge","3 000 FCFA","epingles-rouge.jpg"],
+["Kit épingles hijab rouge","1 500 FCFA","epingles-rouge.jpg"],
 ["Hijab","10 000 FCFA","article-1798742648493.jpg"],
 ["Robe élégante","10 000 FCFA","article-1798746347567.jpg"],
 ["Super pour ta sortie","12 000 FCFA","article-1798746458424.jpg"],
