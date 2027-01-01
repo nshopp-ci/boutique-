@@ -64,6 +64,7 @@ section h2{font-size:1.8rem}
 #recherche{box-sizing:border-box;width:100%;padding:13px 18px;margin-bottom:14px;border:2px solid #c9a24b;border-radius:30px;font-size:1rem}
 #haut{background:#111;padding:10px 12px 4px}
 #haut #recherche{margin:0 0 6px}
+.champ{box-sizing:border-box;width:100%;padding:12px;margin:6px 0;border:1px solid #c9a24b;border-radius:10px;font-size:1rem}
 </style>
 </head>
 <body>
@@ -95,6 +96,10 @@ section h2{font-size:1.8rem}
 <section id="panier">
 <h2>Mon panier</h2>
 <div id="liste"></div>
+<h3>Livraison</h3>
+<input class="champ" id="c-nom" placeholder="Votre nom">
+<input class="champ" id="c-lieu" placeholder="Ville et quartier">
+<input class="champ" id="c-tel" type="tel" placeholder="Votre numéro">
 <h3 id="total"></h3>
 <button class="vert" onclick="envoyer()">Envoyer ma commande sur WhatsApp</button>
 </section>
@@ -115,6 +120,7 @@ function ouvrir(id,bouton){
   bouton.classList.add('actif');
 }
 let panier={};
+const choix={};
 try{panier=JSON.parse(localStorage.getItem("panier"))||{}}catch(e){}
 const prixDe=n=>{const a=articles.find(x=>x[0]===n);return a?parseInt(a[1].replace(/\D/g,"")):0};
 const total=()=>Object.entries(panier).reduce((t,[n,q])=>t+prixDe(n)*q,0);
@@ -129,13 +135,15 @@ function ajouter(n){changer(n,1)}
 function afficher(){
   const l=Object.entries(panier).filter(([n])=>prixDe(n));
   document.getElementById("nb").textContent=l.reduce((t,[,q])=>t+q,0);
-  document.getElementById("liste").innerHTML=l.map(([n,q])=>`<div class="ligne">${n}<br>${f(prixDe(n)*q)}<br><button onclick="changer('${n}',-1)">-</button> ${q} <button onclick="changer('${n}',1)">+</button></div>`).join("")||"<p>Votre panier est vide.</p>";
+  document.getElementById("liste").innerHTML=l.map(([n,q])=>`<div class="ligne">${n}<br>${f(prixDe(n)*q)}<br><button onclick="changer('${n}',-1)">-</button> ${q} <button onclick="changer('${n}',1)">+</button><input class="champ" placeholder="Taille et couleur souhaitées" aria-label="Taille et couleur" data-nom="${n}" value="${(choix[n]||"").replace(/"/g,"&quot;")}" oninput="choix[this.dataset.nom]=this.value"></div>`).join("")||"<p>Votre panier est vide.</p>";
   document.getElementById("total").textContent="Total : "+f(total());
 }
 function envoyer(){
   if(!total()) return;
-  const lignes=Object.entries(panier).filter(([n])=>prixDe(n)).map(([n,q])=>q+" x "+n+" : "+f(prixDe(n)*q)+"\nPhoto : "+new URL(articles.find(a=>a[0]===n)[2],location.href).href).join("\n\n");
-  location.href="https://wa.me/"+numero+"?text="+encodeURIComponent("Bonjour, je veux commander :\n"+lignes+"\nTotal : "+f(total()));
+  const infos=["c-nom","c-lieu","c-tel"].map(i=>document.getElementById(i).value.trim());
+  if(infos.some(v=>!v)){alert("Indiquez votre nom, votre quartier et votre numéro.");return}
+  const lignes=Object.entries(panier).filter(([n])=>prixDe(n)).map(([n,q])=>q+" x "+n+" : "+f(prixDe(n)*q)+(choix[n]?"\nTaille et couleur : "+choix[n]:"")+"\nPhoto : "+new URL(articles.find(a=>a[0]===n)[2],location.href).href).join("\n\n");
+  location.href="https://wa.me/"+numero+"?text="+encodeURIComponent("Bonjour, je veux commander :\n"+lignes+"\n\nTotal : "+f(total())+"\nNom : "+infos[0]+"\nLieu : "+infos[1]+"\nNuméro : "+infos[2]);
 }
 afficher();
 for(let i=0;i<16;i++){const e=document.createElement("span");e.className="etoile";e.textContent="✦";
