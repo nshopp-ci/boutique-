@@ -10,7 +10,7 @@ const articles = [
 ["Hijab","10 000 FCFA","article-1798742648493.jpg"],
 ["Robe élégante","10 000 FCFA","article-1798746347567.jpg"],
 ["Super pour ta sortie","10 000 FCFA","article-1798746458424.jpg"],
-["Jupe confortable","5 000 FCFA","article-1798747081721.jpg"],
+["Jupe confortable","4 500 FCFA","article-1798747081721.jpg"],
 ["L’ensemble blanc qu’il te faut","9 000 FCFA","article-1798747171121.jpg"],
 ["Le confort total","11 000 FCFA","article-1798747541875.jpg"],
 ["La qualité est au rendez vous","12 000 FCFA","article-1798747754334.jpg"],
