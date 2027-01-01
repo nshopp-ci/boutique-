@@ -18,4 +18,5 @@ const articles = [
 ["Épingle Perla Multicolore","250 FCFA","article-1798841089152.jpg"],
 ["Pince à fleurs","300 FCFA","article-1798841135593.jpg"],
 ["Épingle Aimanté","1 500 FCFA","article-1798841352095.jpg"],
+["Pince intello","200 FCFA","article-1798841402103.jpg"],
 ];
