@@ -20,4 +20,5 @@ const articles = [
 ["Épingle Aimanté","1 500 FCFA","article-1798841352095.jpg"],
 ["Pince intello","200 FCFA","article-1798841402103.jpg"],
 ["Pince à voile","1 500 FCFA","article-1798841709056.jpg"],
+["Foulard élégant","1 500 FCFA","article-1798842201177.jpg"],
 ];
